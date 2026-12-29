@@ -33,5 +33,3 @@ status-website:
   navbar:
     - title: Console
       href: https://platform.droidhub.cloud
-    - title: Docs
-      href: https://platform.droidhub.cloud/docs

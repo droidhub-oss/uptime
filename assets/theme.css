@@ -53,3 +53,23 @@
     --submit-button-color: #121216;
   }
 }
+
+/* Phones: the name and the link on one line. */
+@media (max-width: 480px) {
+  #sapper nav {
+    padding: 0;
+  }
+  #sapper nav .container {
+    padding: 0 1rem;
+  }
+  #sapper nav .logo {
+    margin-right: 0;
+  }
+  #sapper nav .logo img {
+    height: 2rem;
+    margin-right: 0.5rem;
+  }
+  #sapper nav ul a {
+    padding: 1.5rem 0;
+  }
+}
