@@ -1,10 +1,11 @@
 name: Check
 
-# Every 5 minutes (GitHub may run it later when busy): is DroidHub Cloud up?
+# Is DroidHub Cloud up? Asks for a run every 5 minutes, off the busiest ones;
+# GitHub delays and drops scheduled runs, so the real gaps are longer (README).
 # Down: open an issue labelled "down" (once). Up again: comment and close it.
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "2-57/5 * * * *"
   workflow_dispatch:
     inputs:
       url:
@@ -30,7 +31,8 @@ jobs:
         run: |
           # Three tries a few seconds apart: one dropped request isn't an outage.
           for attempt in 1 2 3; do
-            code=$(curl -sS -o body.json -w '%{http_code}' --max-time 15 "$URL" || echo 000)
+            rm -f body.json # a try with no answer mustn't report the last one's
+            code=$(curl -sS -o body.json -w '%{http_code}' --max-time 15 "$URL") || code=""
             if [ "$code" = "200" ] && grep -q '"ok":true' body.json; then
               echo "up=true" >> "$GITHUB_OUTPUT"
               exit 0
@@ -47,12 +49,13 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Open or close the outage issue
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           UP: ${{ steps.health.outputs.up }}
           CODE: ${{ steps.health.outputs.code }}
           BODY: ${{ steps.health.outputs.body }}
         with:
+          retries: 3
           script: |
             const { owner, repo } = context.repo;
             const open = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "down", per_page: 1 });
@@ -61,12 +64,12 @@ jobs:
             if (process.env.UP === "true") {
               if (issue) {
                 const minutes = Math.round((Date.now() - new Date(issue.created_at).getTime()) / 60000);
-                await github.rest.issues.createComment({ owner, repo, issue_number: issue.number, body: `Up again at ${now}, after about ${minutes} minutes.` });
+                await github.rest.issues.createComment({ owner, repo, issue_number: issue.number, body: `Up at ${now}, about ${minutes} minutes after this was opened.` });
                 await github.rest.issues.update({ owner, repo, issue_number: issue.number, state: "closed" });
               }
               return;
             }
-            const detail = `HTTP ${process.env.CODE || "no answer"}\n\n\`\`\`\n${process.env.BODY || ""}\n\`\`\``;
+            const detail = `${process.env.CODE ? `HTTP ${process.env.CODE}` : "No answer"}\n\n\`\`\`\n${process.env.BODY || ""}\n\`\`\``;
             if (issue) return; // one issue per outage
             await github.rest.issues.create({
               owner,
