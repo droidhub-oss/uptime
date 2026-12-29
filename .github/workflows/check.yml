@@ -6,6 +6,10 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+    inputs:
+      url:
+        description: "Check this URL instead (to try the alerting)"
+        required: false
 
 permissions:
   issues: write
@@ -21,10 +25,12 @@ jobs:
     steps:
       - name: Check /api/health
         id: health
+        env:
+          URL: ${{ inputs.url || 'https://platform.droidhub.cloud/api/health' }}
         run: |
           # Three tries a few seconds apart: one dropped request isn't an outage.
           for attempt in 1 2 3; do
-            code=$(curl -sS -o body.json -w '%{http_code}' --max-time 15 https://platform.droidhub.cloud/api/health || echo 000)
+            code=$(curl -sS -o body.json -w '%{http_code}' --max-time 15 "$URL" || echo 000)
             if [ "$code" = "200" ] && grep -q '"ok":true' body.json; then
               echo "up=true" >> "$GITHUB_OUTPUT"
               exit 0
