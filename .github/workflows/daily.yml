@@ -1,0 +1,75 @@
+name: Daily
+
+# Records the response time, redraws the graphs and the README table, and
+# publishes the status page. Its commits also stop GitHub from turning the
+# schedules off, which it does after 60 days without one.
+on:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .upptimerc.yml
+      - assets/**
+      - .github/workflows/daily.yml
+
+permissions: {}
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # history/, api/, graphs/ and the README
+      issues: write
+    concurrency:
+      group: upptime-${{ github.ref_name }}
+      cancel-in-progress: false
+    env:
+      GH_PAT: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: upptime/uptime-monitor@74f0683383384927e064d76a5f21f340d6af36fc # v1.46.5
+        with:
+          command: response-time
+      - uses: upptime/uptime-monitor@74f0683383384927e064d76a5f21f340d6af36fc # v1.46.5
+        with:
+          command: graphs
+      - uses: upptime/uptime-monitor@74f0683383384927e064d76a5f21f340d6af36fc # v1.46.5
+        with:
+          command: readme
+
+  # Apart from the deploy, because it installs npm packages: read-only.
+  build-page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: upptime/uptime-monitor@74f0683383384927e064d76a5f21f340d6af36fc # v1.46.5
+        with:
+          command: site
+        env:
+          GH_PAT: ${{ github.token }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/status-page/__sapper__/export
+
+  publish-page:
+    needs: build-page
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,35 @@
+# Upptime: https://upptime.js.org/docs/configuration
+owner: droidhub-oss
+repo: uptime
+user-agent: droidhub-uptime
+
+sites:
+  # 200 with "ok":true means the console and the media server both answer.
+  # Never point a check at a page that reads the database: it would keep it awake.
+  - name: DroidHub Cloud
+    url: https://platform.droidhub.cloud/api/health
+    icon: https://platform.droidhub.cloud/favicon.ico
+    expectedStatusCodes: [200]
+    __dangerous__body_down_if_text_missing: '"ok":true'
+
+# Assigned to each outage issue, which is what sends the email.
+assignees:
+  - ejaz4
+
+# Keep outages shorter than 15 minutes in the history.
+skipDeleteIssues: true
+skipDescriptionUpdate: true
+
+status-website:
+  # With a custom domain: add `cname`, drop `baseUrl`, and take /uptime off the paths below.
+  baseUrl: /uptime
+  name: DroidHub Cloud status
+  logoUrl: /uptime/icon.svg
+  favicon: /uptime/icon-180.png
+  faviconSvg: /uptime/icon.svg
+  themeUrl: /uptime/theme.css
+  navbar:
+    - title: Console
+      href: https://platform.droidhub.cloud
+    - title: Docs
+      href: https://platform.droidhub.cloud/docs

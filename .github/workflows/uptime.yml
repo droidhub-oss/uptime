@@ -1,0 +1,34 @@
+name: Uptime CI
+
+# Is DroidHub Cloud up? Down: Upptime opens an issue and assigns it. Up again:
+# it comments and closes it. What to check is in .upptimerc.yml.
+#
+# GitHub delays and drops scheduled runs (README), so anything that can call the
+# GitHub API may start one too: POST /repos/droidhub-oss/uptime/dispatches with
+# {"event_type":"uptime"}.
+on:
+  schedule:
+    - cron: "2-57/5 * * * *"
+  repository_dispatch:
+    types: [uptime]
+  workflow_dispatch:
+
+permissions:
+  contents: write # history/ and the README
+  issues: write
+
+concurrency:
+  group: upptime-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: upptime/uptime-monitor@74f0683383384927e064d76a5f21f340d6af36fc # v1.46.5
+        with:
+          command: update
+        env:
+          GH_PAT: ${{ github.token }}

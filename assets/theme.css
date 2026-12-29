@@ -1,0 +1,55 @@
+/* The status page in DroidHub's colours: www/src/app/globals.css. */
+:root {
+  color-scheme: light dark;
+  --body-background-color: #ffffff;
+  --body-text-color: #14131a;
+  --card-background-color: #ffffff;
+  --nav-background-color: #ffffff;
+  --nav-border-bottom-color: #dcdbe1;
+  --nav-current-border-bottom-color: #14131a;
+  --card-border-color: #dcdbe1;
+  --down-border-left-color: #d6293e;
+  --down-background-color: #fdecee;
+  --degraded-border-left-color: #ff9b21;
+  --up-border-left-color: #1a8f4c;
+  --tag-color: #ffffff;
+  --tag-up-background-color: #1a7f45;
+  --tag-down-background-color: #c81e34;
+  --tag-degraded-background-color: #9a5700;
+  --change-background-color: #f4f4f6;
+  --error-button-border-color: #14131a;
+  --error-button-background-color: #14131a;
+  --error-button-color: #ffffff;
+  --submit-button-border-color: #14131a;
+  --submit-button-background-color: #14131a;
+  --submit-button-color: #ffffff;
+  --graph-opacity: 1;
+  --graph-filter: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --body-background-color: #121216;
+    --body-text-color: #ecebf2;
+    --card-background-color: #1a1a20;
+    --nav-background-color: #121216;
+    --nav-border-bottom-color: #2a2930;
+    --nav-current-border-bottom-color: #ecebf2;
+    --card-border-color: #2a2930;
+    --down-border-left-color: #ff6b7d;
+    --down-background-color: #3a161c;
+    --degraded-border-left-color: #f7951f;
+    --up-border-left-color: #35c374;
+    --tag-color: #121216;
+    --tag-up-background-color: #35c374;
+    --tag-down-background-color: #ff6b7d;
+    --tag-degraded-background-color: #f7951f;
+    --change-background-color: #2a2930;
+    --error-button-border-color: #ecebf2;
+    --error-button-background-color: #ecebf2;
+    --error-button-color: #121216;
+    --submit-button-border-color: #ecebf2;
+    --submit-button-background-color: #ecebf2;
+    --submit-button-color: #121216;
+  }
+}
