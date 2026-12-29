@@ -7,6 +7,7 @@ sites:
   # 200 with "ok":true means the console and the media server both answer.
   # Never point a check at a page that reads the database: it would keep it awake.
   - name: DroidHub Cloud
+    slug: droidhub-cloud
     url: https://platform.droidhub.cloud/api/health
     icon: https://platform.droidhub.cloud/favicon.ico
     expectedStatusCodes: [200]
@@ -21,13 +22,14 @@ skipDeleteIssues: true
 skipDescriptionUpdate: true
 
 status-website:
-  # With a custom domain: add `cname`, drop `baseUrl`, and take /uptime off the paths below.
+  # With a custom domain: add `cname`, drop `baseUrl`, and change the addresses below.
+  # They have to be full ones, or the page build fails on them.
   baseUrl: /uptime
   name: DroidHub Cloud status
-  logoUrl: /uptime/icon.svg
-  favicon: /uptime/icon-180.png
-  faviconSvg: /uptime/icon.svg
-  themeUrl: /uptime/theme.css
+  logoUrl: https://droidhub-oss.github.io/uptime/icon.svg
+  favicon: https://droidhub-oss.github.io/uptime/icon-180.png
+  faviconSvg: https://droidhub-oss.github.io/uptime/icon.svg
+  themeUrl: https://droidhub-oss.github.io/uptime/theme.css
   navbar:
     - title: Console
       href: https://platform.droidhub.cloud

@@ -30,15 +30,22 @@ jobs:
       GH_PAT: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }} # the newest commit, or a run that waited can't push
       - uses: upptime/uptime-monitor@74f0683383384927e064d76a5f21f340d6af36fc # v1.46.5
         with:
           command: response-time
       - uses: upptime/uptime-monitor@74f0683383384927e064d76a5f21f340d6af36fc # v1.46.5
         with:
-          command: graphs
+          command: readme
+      # The graphs come from the summary the step above writes, and their package
+      # draws nothing, without an error, on newer versions of Node.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
       - uses: upptime/uptime-monitor@74f0683383384927e064d76a5f21f340d6af36fc # v1.46.5
         with:
-          command: readme
+          command: graphs
 
   # Apart from the deploy, because it installs npm packages: read-only.
   build-page:
